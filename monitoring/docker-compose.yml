@@ -55,6 +55,8 @@ services:
 
 volumes:
   prometheus-storage:
+    external: true
+    name: monitoring_prometheus-storage
   grafana-storage:
     external: true
     name: monitoring_grafana-storage
