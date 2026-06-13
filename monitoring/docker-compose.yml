@@ -52,19 +52,7 @@ services:
     ports:
       - "8080:8080"
 
-  portainer:
-    image: portainer/portainer-ce:latest
-    container_name: portainer
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - portainer_data:/data
-    ports:
-      - "9443:9443"
 
 volumes:
   prometheus-storage:
   grafana-storage:
-  portainer_data:
