@@ -70,6 +70,12 @@ services:
       - monitoring-net
       - web-network
 
+networks:
+  monitoring-net:
+    driver: bridge
+  web-network:
+    external: true
+
 volumes:
   prometheus-storage:
     external: true
