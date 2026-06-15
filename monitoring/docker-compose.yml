@@ -64,7 +64,7 @@ services:
     image: louislam/uptime-kuma:latest
     container_name: uptime-kuma
     volumes:
-      - ./uptime-kuma-data:/app/data
+      - uptime-kuma-storage:/app/data   # <--- FIXED: Now a bulletproof named volume
     restart: always
     ports:
       - "3001:3001"
@@ -78,6 +78,8 @@ services:
     ports:
       - "3100:3100"
     command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - loki-storage:/loki              # <--- FIXED: Loki now has permanent data storage
     networks:
       - monitoring-net
     restart: unless-stopped
@@ -107,3 +109,5 @@ volumes:
   grafana-storage:
     external: true
     name: monitoring_grafana-storage
+  uptime-kuma-storage:                  # <--- ADDED: Tells Docker to manage Kuma's state
+  loki-storage:                         # <--- ADDED: Tells Docker to manage Loki's state
