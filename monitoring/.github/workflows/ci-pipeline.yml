@@ -1,0 +1,33 @@
+name: Security and Compliance Pipeline
+
+on:
+  push:
+    branches: [ "main", "dev" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  lint-and-scan:
+    name: Code Compliance & Vulnerability Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run Trivy Secret Scan
+        uses: aquasecurity/trivy-action@v0.35.0 # FIXED: Pinned to the secure, post-breach release
+        with:
+          scan-type: 'fs'
+          hide-progress: true
+          exit-code: '1'
+          severity: 'CRITICAL,HIGH'
+          scanners: 'secret'
+
+      - name: Run Trivy Config Scan
+        uses: aquasecurity/trivy-action@v0.35.0 # FIXED: Pinned to the secure, post-breach release
+        with:
+          scan-type: 'config'
+          hide-progress: true
+          exit-code: '1'
+          severity: 'CRITICAL'
