@@ -66,6 +66,8 @@ services:
     volumes:
       - ./uptime-kuma-data:/app/data
     restart: always
+    ports:
+      - "3001:3001"
     networks:
       - monitoring-net
       - web-network
