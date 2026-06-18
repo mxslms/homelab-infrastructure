@@ -10,7 +10,11 @@ scrape_configs:
     static_configs:
       - targets: ['cadvisor:8080']
 
-  # Add this new job for your RTX 3070 metrics:
   - job_name: 'dcgm-exporter'
     static_configs:
       - targets: ['dcgm-exporter:9400']
+
+  - job_name: 'edge-vision-app'
+    scrape_interval: 5s # Scrape frequently so your live dashboard responds fast
+    static_configs:
+      - targets: ['fish-detection-app:5000']
