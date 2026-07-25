@@ -2,19 +2,55 @@ global:
   scrape_interval: 15s
 
 scrape_configs:
-  - job_name: 'node-exporter'
+  # --- Homelab server (local Docker network) ---------------------------------
+  - job_name: 'homelab-node-exporter'
     static_configs:
       - targets: ['node-exporter:9100']
+        labels:
+          device: homelab-server
 
-  - job_name: 'cadvisor'
+  - job_name: 'homelab-cadvisor'
     static_configs:
       - targets: ['cadvisor:8080']
+        labels:
+          device: homelab-server
 
-  - job_name: 'dcgm-exporter'
+  - job_name: 'homelab-dcgm-exporter'
     static_configs:
       - targets: ['dcgm-exporter:9400']
+        labels:
+          device: homelab-server
 
-  - job_name: 'edge-vision-app'
-    scrape_interval: 5s # Scrape frequently so your live dashboard responds fast
+  - job_name: 'homelab-edge-vision-app'
+    scrape_interval: 5s
     static_configs:
       - targets: ['fish-detection-app:5000']
+        labels:
+          device: homelab-server
+
+  # --- Jetson edge devices (remote, LAN IP targets) --------------------------
+  # Populate with: ./scripts/register-jetson-target.sh <jetson-ip> [device-name]
+  - job_name: 'jetson-node-exporter'
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/jetson-node.yml
+        refresh_interval: 30s
+
+  - job_name: 'jetson-cadvisor'
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/jetson-cadvisor.yml
+        refresh_interval: 30s
+
+  - job_name: 'jetson-gpu-exporter'
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/jetson-gpu.yml
+        refresh_interval: 30s
+
+  - job_name: 'jetson-edge-vision-app'
+    scrape_interval: 5s
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/jetson-app.yml
+        refresh_interval: 30s
