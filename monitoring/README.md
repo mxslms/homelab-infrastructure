@@ -1,20 +1,19 @@
 # Monitoring stack
 
-Docker Compose observability for the homelab server, with remote scrape targets for Jetson edge devices running the [edge-ai-vision](https://github.com/mxslms/edge-ai-vision) stack.
+Docker Compose observability for the homelab server. The same Prometheus instance also scrapes Jetson edge devices for **hardware** and **AI inference** metrics.
 
-## What's included
+Website / Uptime Kuma monitoring is out of scope here — this README covers host + edge-ai-vision only.
 
-| Service | Port | Role |
-|---------|------|------|
-| Prometheus | 9090 | Metrics collection |
-| Grafana | 3000 | Dashboards |
-| node-exporter | 9100 | Homelab host metrics |
-| cAdvisor | 8080 | Homelab container metrics |
-| Loki | 3100 | Log aggregation |
-| Promtail | — | Ships local Docker logs → Loki |
-| Uptime Kuma | 3001 | Uptime checks |
+## What's already on the homelab server (unchanged)
 
-The x86 edge-ai-vision stack (DCGM + fish-detection-app) joins the same `monitoring-net` network on this host and is scraped via Docker DNS.
+| Job | Target | What you get |
+|-----|--------|--------------|
+| `node-exporter` | local `:9100` | Server CPU / memory / disk |
+| `cadvisor` | local `:8080` | Server containers |
+| `dcgm-exporter` | local `:9400` | RTX GPU (utilization, temp, power) |
+| `edge-vision-app` | local `fish-detection-app:5000` | AI inference (`edge_*` metrics) |
+
+These job names are preserved so existing Grafana AI / GPU panels keep working.
 
 ## First-time setup
 
@@ -28,13 +27,13 @@ cd monitoring
 docker compose up -d
 ```
 
-## Monitor a Jetson remotely
+## Add a Jetson (hardware + AI inference)
 
-The Jetson runs its own lightweight monitoring agents (node-exporter, cAdvisor, Promtail, jetson-orin-exporter). Prometheus on this server **pulls** metrics over the LAN — the Jetson does not need its own Prometheus/Grafana stack.
+The Jetson runs agents; this server **pulls** metrics over the LAN. No Prometheus/Grafana on the Jetson.
 
 ### 1. On the Jetson
 
-After installing the vision app:
+Requires the vision app already installed (`install-jetson.sh`), then:
 
 ```bash
 export HOMELAB_IP=192.168.1.10        # this server's LAN IP
@@ -42,54 +41,67 @@ export DEVICE_NAME=jetson-orin-nano
 ./scripts/install-jetson-monitoring.sh
 ```
 
-Or combine with the main installer:
+Or combined:
 
 ```bash
 export HOMELAB_IP=192.168.1.10
 ./scripts/install-jetson.sh --with-monitoring
 ```
 
-Verify locally on the Jetson:
+| Agent | Port | Role |
+|-------|------|------|
+| node-exporter | 9100 | Jetson host hardware |
+| jetson-orin-exporter | 9101 | Jetson GPU / power / thermals (jtop) |
+| fish-detection-app | 5000 | AI inference (`edge_*`) — already from app install |
+| cAdvisor | 8080 | Jetson containers |
+| Promtail | — | Optional: push Docker logs → Loki on this server |
+
+Local checks on the Jetson:
 
 ```bash
-curl -sf http://localhost:9100/metrics | head
-curl -sf http://localhost:8080/metrics | head
-curl -sf http://localhost:9101/metrics | head
-curl -sf http://localhost:5000/metrics | head
+curl -sf http://localhost:9100/metrics | head   # hardware
+curl -sf http://localhost:9101/metrics | head   # GPU / power
+curl -sf http://localhost:5000/metrics | head   # AI inference
 ```
 
 ### 2. On this server
 
-Register the Jetson IP so Prometheus starts scraping it:
-
 ```bash
 ./scripts/register-jetson-target.sh 192.168.1.50 jetson-orin-nano
-curl -X POST http://localhost:9090/-/reload   # optional; file_sd refreshes in ~30s
+curl -X POST http://localhost:9090/-/reload
 ```
 
-Check targets in Prometheus → **Status → Targets**. You should see four `jetson-*` jobs healthy.
+That attaches the Jetson to the **same** `node-exporter` / `cadvisor` / `edge-vision-app` jobs as the server (plus a Jetson-only `jetson-gpu-exporter` job). Filter in Grafana with `device="jetson-orin-nano"`.
 
-### 3. Grafana
+### 3. Grafana queries to confirm both sides
 
-Add panels filtered by `device="jetson-orin-nano"`. For GPU/thermal/power on Jetson, import the [jetson-orin-exporter dashboard](https://grafana.com/grafana/dashboards/25079-jetson-orin-exporter-jtop/) (ID `25079`).
+**AI inference (server + Jetson share metric names):**
 
-Jetson container logs appear in Loki with `device="jetson-orin-nano"` once Promtail on the Jetson is pointed at `http://<homelab-ip>:3100/loki/api/v1/push`.
+```promql
+edge_inference_latency_seconds_bucket{device="homelab-server"}
+edge_inference_latency_seconds_bucket{device="jetson-orin-nano"}
+edge_detections_total{device="jetson-orin-nano"}
+edge_camera_available{device="jetson-orin-nano"}
+```
 
-## Network requirements
+**Jetson hardware / GPU:**
 
-Ensure the homelab server can reach the Jetson on:
+```promql
+node_cpu_seconds_total{device="jetson-orin-nano"}
+jetson_gpu_usage_percent{device="jetson-orin-nano"}
+jetson_temperature_celsius{device="jetson-orin-nano"}
+jetson_power_total_watts{device="jetson-orin-nano"}
+```
 
-| Port | Service |
-|------|---------|
-| 9100 | node-exporter |
-| 8080 | cAdvisor |
-| 9101 | jetson-orin-exporter (GPU / power) |
-| 5000 | edge-ai-vision app metrics |
+**Server GPU (unchanged):**
 
-Ensure the Jetson can reach this server on port **3100** (Loki) for log shipping.
+```promql
+DCGM_FI_DEV_GPU_UTIL{device="homelab-server"}
+```
 
-No inbound ports need to be opened on the Jetson for Prometheus beyond the exporter ports above.
+For Jetson GPU panels, import [dashboard 25079](https://grafana.com/grafana/dashboards/25079-jetson-orin-exporter-jtop/).
 
-## Adding more Jetsons
+## Network
 
-Edit `monitoring/targets/jetson-*.yml` to include multiple entries (one YAML list item per device), or extend `register-jetson-target.sh` to append rather than replace.
+Homelab → Jetson: ports **9100**, **9101**, **5000**, **8080**.  
+Jetson → Homelab: port **3100** (Loki), only if you want log shipping.

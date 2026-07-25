@@ -2,55 +2,51 @@ global:
   scrape_interval: 15s
 
 scrape_configs:
-  # --- Homelab server (local Docker network) ---------------------------------
-  - job_name: 'homelab-node-exporter'
+  # Host metrics — homelab server (Docker DNS) + Jetsons (LAN IPs via file_sd)
+  - job_name: 'node-exporter'
     static_configs:
       - targets: ['node-exporter:9100']
         labels:
           device: homelab-server
-
-  - job_name: 'homelab-cadvisor'
-    static_configs:
-      - targets: ['cadvisor:8080']
-        labels:
-          device: homelab-server
-
-  - job_name: 'homelab-dcgm-exporter'
-    static_configs:
-      - targets: ['dcgm-exporter:9400']
-        labels:
-          device: homelab-server
-
-  - job_name: 'homelab-edge-vision-app'
-    scrape_interval: 5s
-    static_configs:
-      - targets: ['fish-detection-app:5000']
-        labels:
-          device: homelab-server
-
-  # --- Jetson edge devices (remote, LAN IP targets) --------------------------
-  # Populate with: ./scripts/register-jetson-target.sh <jetson-ip> [device-name]
-  - job_name: 'jetson-node-exporter'
     file_sd_configs:
       - files:
           - /etc/prometheus/targets/jetson-node.yml
         refresh_interval: 30s
 
-  - job_name: 'jetson-cadvisor'
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+        labels:
+          device: homelab-server
     file_sd_configs:
       - files:
           - /etc/prometheus/targets/jetson-cadvisor.yml
         refresh_interval: 30s
 
+  # x86 discrete GPU (DCGM) — server only
+  - job_name: 'dcgm-exporter'
+    static_configs:
+      - targets: ['dcgm-exporter:9400']
+        labels:
+          device: homelab-server
+
+  # AI inference app metrics (edge_*): server + Jetson
+  # edge_inference_latency_seconds, edge_detections_total, edge_detection_confidence,
+  # edge_camera_available, edge_camera_failures_total
+  - job_name: 'edge-vision-app'
+    scrape_interval: 5s
+    static_configs:
+      - targets: ['fish-detection-app:5000']
+        labels:
+          device: homelab-server
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/jetson-app.yml
+        refresh_interval: 30s
+
+  # Jetson GPU / power / thermals (jtop) — Jetson only; DCGM does not run on Tegra
   - job_name: 'jetson-gpu-exporter'
     file_sd_configs:
       - files:
           - /etc/prometheus/targets/jetson-gpu.yml
-        refresh_interval: 30s
-
-  - job_name: 'jetson-edge-vision-app'
-    scrape_interval: 5s
-    file_sd_configs:
-      - files:
-          - /etc/prometheus/targets/jetson-app.yml
         refresh_interval: 30s
