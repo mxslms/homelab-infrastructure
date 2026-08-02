@@ -64,6 +64,22 @@ services:
     networks:
       - monitoring-net
 
+  dcgm-exporter:
+    image: nvcr.io/nvidia/k8s/dcgm-exporter:3.3.5-3.4.0-ubuntu22.04
+    container_name: dcgm-exporter
+    restart: unless-stopped
+    ports:
+      - "100.74.115.48:9400:9400"
+    networks:
+      - monitoring-net
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
   uptime-kuma:
     image: louislam/uptime-kuma:latest
     container_name: uptime-kuma
