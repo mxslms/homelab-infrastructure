@@ -1,0 +1,26 @@
+# Jetson host monitoring — infra stack (homelab-infrastructure).
+# Deploy via Portainer to the Jetson endpoint. Prometheus on the homelab
+# server scrapes node-exporter over the tailnet (100.90.234.112:9100).
+#
+# Port binds 0.0.0.0:9100 (boot-order robust). Inbound access is restricted
+# to tailscale0 by the Jetson nftables firewall — same pattern as the app.
+#
+# GPU exporter will be added here later.
+#
+services:
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: jetson-node-exporter
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--path.rootfs=/rootfs'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    ports:
+      - "0.0.0.0:9100:9100"
