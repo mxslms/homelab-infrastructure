@@ -1,0 +1,70 @@
+# Jetson Portainer Agent bootstrap
+
+One-time manual step so Portainer Server on the homelab can manage the Jetson (`jetson-field`) over Tailscale. This is the **only** manual deploy in the Jetson onboarding path — after the agent is running, all other stacks come from Git via Portainer.
+
+Uses the **standard Portainer Agent** (not Edge Agent). Portainer Server connects to the agent at `100.90.234.112:9001` over the tailnet.
+
+## Prerequisites
+
+- Jetson on the tailnet (`100.90.234.112`)
+- Docker and Docker Compose plugin installed on the Jetson
+- nftables firewall allowing inbound only on `tailscale0` (already in place)
+- SSH access to the Jetson
+
+## Run on the Jetson (once)
+
+```bash
+git clone https://github.com/mxslms/homelab-infrastructure.git
+cd homelab-infrastructure
+docker compose -f jetson-bootstrap/docker-compose.yml up -d
+```
+
+Verify:
+
+```bash
+docker ps --filter name=portainer_agent
+curl -k https://localhost:9001/ping   # agent responds locally
+```
+
+The agent survives reboots (`restart: unless-stopped`).
+
+## After it's up — add the environment in Portainer
+
+On **Portainer Server** (homelab):
+
+1. **Environments → Add environment**
+2. **Docker Standalone → Start Wizard → Agent** (under More options)
+3. Skip the copy-paste deploy command — the agent is already running from this repo
+4. **Environment details:**
+   - **Name:** `jetson-field` (or your preferred label)
+   - **Environment URL:** `100.90.234.112:9001` — tailnet IP, no `https://` prefix
+5. Click **Connect**
+
+Portainer Server talks to the agent over HTTPS with certs the agent generates on first start. Communication goes over Tailscale; the Jetson firewall blocks non-tailnet inbound even though the agent binds `0.0.0.0:9001`.
+
+## After the environment is connected — Git stacks
+
+Switch to the **jetson-field** environment in Portainer, then deploy stacks from this repo:
+
+| Stack | Compose path | Purpose |
+|-------|--------------|---------|
+| `jetson-monitoring` | `jetson-monitoring/docker-compose.yml` | node-exporter (and later GPU exporter, cAdvisor, etc.) |
+| *(app stack)* | from `edge-ai-vision` repo | `fish-detection-app` only |
+
+**Stacks → Add stack → Git repository** — same pattern as the homelab server stacks, but select the **jetson-field** environment first.
+
+## Updating the agent
+
+If this compose file changes, on the Jetson:
+
+```bash
+cd homelab-infrastructure
+git pull
+docker compose -f jetson-bootstrap/docker-compose.yml up -d
+```
+
+## Notes
+
+- **`/:/host` mount** enables Portainer host management features (optional but recommended).
+- **Do not bind to the tailnet IP** in compose — Tailscale may not be up when Docker starts; nftables provides the access boundary instead.
+- This directory is intentionally separate from `jetson-monitoring/` — bootstrap vs ongoing infra stacks.

@@ -1,1 +1,3 @@
-[]
+- targets: ["100.90.234.112:9100"]
+  labels:
+    device: jetson-field
