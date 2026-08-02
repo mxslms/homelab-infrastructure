@@ -48,7 +48,7 @@ Switch to the **jetson-field** environment in Portainer, then deploy stacks from
 
 | Stack | Compose path | Purpose |
 |-------|--------------|---------|
-| `jetson-monitoring` | `jetson-monitoring/docker-compose.yml` | node-exporter (and later GPU exporter, cAdvisor, etc.) |
+| `jetson-monitoring` | `jetson-monitoring/docker-compose.yml` | node-exporter, cAdvisor, Promtail (+ GPU exporter via `gpu-exporter/install.sh`) |
 | *(app stack)* | from `edge-ai-vision` repo | `fish-detection-app` only |
 
 **Stacks → Add stack → Git repository** — same pattern as the homelab server stacks, but select the **jetson-field** environment first.

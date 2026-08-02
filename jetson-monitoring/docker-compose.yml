@@ -1,11 +1,12 @@
-# Jetson host monitoring — infra stack (homelab-infrastructure).
-# Deploy via Portainer to the Jetson endpoint. Prometheus on the homelab
-# server scrapes node-exporter over the tailnet (100.90.234.112:9100).
+# Jetson monitoring — infra stack (homelab-infrastructure).
+# Deploy via Portainer to the jetson-field environment.
 #
-# Port binds 0.0.0.0:9100 (boot-order robust). Inbound access is restricted
-# to tailscale0 by the Jetson nftables firewall — same pattern as the app.
+# Prometheus on the homelab server scrapes exporters over the tailnet.
+# Ports bind 0.0.0.0 (boot-order robust); inbound is restricted to tailscale0
+# by the Jetson nftables firewall.
 #
-# GPU exporter will be added here later.
+# Set stack env vars in Portainer (see .env.example): LOKI_URL, DEVICE_NAME.
+# GPU exporter (jtop) is systemd — run gpu-exporter/install.sh once on the Jetson.
 #
 services:
   node-exporter:
@@ -24,3 +25,32 @@ services:
       - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
     ports:
       - "0.0.0.0:9100:9100"
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: jetson-cadvisor
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    ports:
+      - "0.0.0.0:8080:8080"
+
+  promtail:
+    image: grafana/promtail:latest
+    container_name: jetson-promtail
+    restart: unless-stopped
+    volumes:
+      - ./promtail-config.yml:/etc/promtail/config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    command: -config.file=/etc/promtail/config.yml -config.expand-env=true
+    environment:
+      LOKI_URL: ${LOKI_URL:?Set LOKI_URL to homelab Loki push endpoint}
+      DEVICE_NAME: ${DEVICE_NAME:-jetson-field}
