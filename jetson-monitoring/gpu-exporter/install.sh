@@ -28,11 +28,25 @@ need_cmd() {
 need_cmd python3
 need_cmd sudo
 
+# PEP 668 hosts need python3-venv for ensurepip
+if ! python3 -m venv -h >/dev/null 2>&1 \
+  || ! python3 -c "import ensurepip" >/dev/null 2>&1; then
+  log "Installing python3-venv (required for venv/ensurepip)"
+  sudo apt-get update -qq
+  sudo apt-get install -y python3-venv python3-full
+fi
+
 log "Creating install dir and venv at ${VENV}"
 sudo mkdir -p "${INSTALL_ROOT}"
-if [[ ! -x "${VENV}/bin/python" ]]; then
+# Remove a half-created venv from a previous failed attempt
+if [[ -d "${VENV}" && ! -x "${VENV}/bin/pip" ]]; then
+  log "Removing incomplete venv at ${VENV}"
+  sudo rm -rf "${VENV}"
+fi
+if [[ ! -x "${VENV}/bin/python" || ! -x "${VENV}/bin/pip" ]]; then
   sudo python3 -m venv "${VENV}"
 fi
+[[ -x "${VENV}/bin/pip" ]] || die "venv creation failed — is python3-venv installed?"
 
 log "Installing Python deps into venv (jetson-stats, prometheus_client)"
 sudo "${VENV}/bin/pip" install -U pip
