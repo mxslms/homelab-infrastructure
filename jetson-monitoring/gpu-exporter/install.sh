@@ -17,10 +17,18 @@ die()  { printf 'error: %s\n' "$*" >&2; exit 1; }
 [[ "$(uname -m)" == "aarch64" ]] || die "expected aarch64 Jetson host, got $(uname -m)"
 [[ -f "${SRC}/jetson_exporter.py" ]] || die "missing ${SRC}/jetson_exporter.py"
 
-log "Installing jetson-stats (jtop) for GPU / power metrics"
+# Always ensure prometheus_client is present for system python3 (the systemd
+# unit runs /usr/bin/python3). jtop may already exist from a user install —
+# do not skip dep install just because the jtop command is on PATH.
+log "Installing Python deps for system python3 (jetson-stats, prometheus_client)"
 if ! command -v jtop >/dev/null 2>&1; then
   sudo pip3 install -U jetson-stats prometheus_client
+else
+  sudo pip3 install -U prometheus_client
 fi
+# Verify the interpreter the unit will use can import the module
+/usr/bin/python3 -c "import prometheus_client" \
+  || die "prometheus_client not importable by /usr/bin/python3 — install failed"
 
 log "Installing jetson-orin-exporter on port ${JETSON_EXPORTER_PORT}"
 sudo mkdir -p /opt/jetson_exporter
