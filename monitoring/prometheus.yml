@@ -35,10 +35,6 @@ scrape_configs:
   # edge_camera_available, edge_camera_failures_total
   - job_name: 'edge-vision-app'
     scrape_interval: 5s
-    static_configs:
-      - targets: ['fish-detection-app:5000']
-        labels:
-          device: homelab-server
     file_sd_configs:
       - files:
           - /etc/prometheus/targets/jetson-app.yml
