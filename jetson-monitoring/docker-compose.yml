@@ -8,6 +8,9 @@
 # Set stack env vars in Portainer (see .env.example): LOKI_URL, DEVICE_NAME.
 # GPU exporter (jtop) is systemd — run gpu-exporter/install.sh once on the Jetson.
 #
+# Promtail config is written at container start (not a Git bind mount) so
+# Portainer Git stacks do not need relative-path volume support.
+#
 services:
   node-exporter:
     image: prom/node-exporter:latest
@@ -47,10 +50,32 @@ services:
     container_name: jetson-promtail
     restart: unless-stopped
     volumes:
-      - ./promtail-config.yml:/etc/promtail/config.yml:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
-    command: -config.file=/etc/promtail/config.yml -config.expand-env=true
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat >/tmp/promtail-config.yml <<'EOF'
+        server:
+          http_listen_port: 9080
+          grpc_listen_port: 0
+        positions:
+          filename: /tmp/positions.yaml
+        clients:
+          - url: $${LOKI_URL}
+        scrape_configs:
+          - job_name: docker-logs
+            docker_sd_configs:
+              - host: unix:///var/run/docker.sock
+                refresh_interval: 5s
+            relabel_configs:
+              - source_labels: [__meta_docker_container_name]
+                regex: /(.*)
+                target_label: container
+              - target_label: device
+                replacement: $${DEVICE_NAME}
+        EOF
+        exec /usr/bin/promtail -config.file=/tmp/promtail-config.yml -config.expand-env=true
     environment:
       LOKI_URL: ${LOKI_URL:?Set LOKI_URL to homelab Loki push endpoint}
       DEVICE_NAME: ${DEVICE_NAME:-jetson-field}
