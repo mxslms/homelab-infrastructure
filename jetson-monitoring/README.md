@@ -21,6 +21,10 @@ All published ports bind `0.0.0.0`; the Jetson nftables firewall restricts inbou
   | `LOKI_URL` | `http://100.74.115.48:3100/loki/api/v1/push` |
   | `DEVICE_NAME` | `jetson-field` |
 
+Set env vars **before** Pull and redeploy — `LOKI_URL` is required.
+
+Promtail config is generated inside the container at start (see compose `command`). Do not rely on a Git bind mount for `promtail-config.yml`; Portainer Git stacks often fail that mount. The repo file `promtail-config.yml` is kept as a readable reference only.
+
 After deploy, **Pull and redeploy** the homelab `monitoring` stack so Prometheus picks up target files.
 
 ## GPU exporter (one-time on Jetson)
