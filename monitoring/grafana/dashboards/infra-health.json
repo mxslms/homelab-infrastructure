@@ -5,8 +5,24 @@
     "name": "adp5kzx",
     "namespace": "default",
     "uid": "f53220a6-b1d1-4d37-b050-dfa5bc2a36b3",
+    "resourceVersion": "1785810617531012",
+    "generation": 11,
+    "creationTimestamp": "2026-08-02T15:24:14Z",
+    "labels": {
+      "grafana.app/deprecatedInternalID": "3273895249952768"
+    },
     "annotations": {
-      "grafana.app/folder": ""
+      "grafana.app/createdBy": "user:aforpwcrc07wgf",
+      "grafana.app/folder": "",
+      "grafana.app/managedBy": "classic-file-provisioning",
+      "grafana.app/managerAllowsEdits": "true",
+      "grafana.app/managerId": "homelab",
+      "grafana.app/saved-from-ui": "Grafana v13.0.2 (3fcdbc5a)",
+      "grafana.app/sourceChecksum": "968cf250a78f7cd481767d08d2fffbe0",
+      "grafana.app/sourcePath": "/etc/grafana/dashboards/infra-health.json",
+      "grafana.app/sourceTimestamp": "1785686756000",
+      "grafana.app/updatedBy": "user:aforpwcrc07wgf",
+      "grafana.app/updatedTimestamp": "2026-08-04T02:30:17Z"
     }
   },
   "spec": {
@@ -417,7 +433,7 @@
                       "spec": {
                         "editorMode": "code",
                         "expr": "rate(node_network_receive_bytes_total{device=~\"$device\", exported_device!~\"lo|docker.*|veth.*|br.*\"}[5m]) * 8",
-                        "legendFormat": "{{exported_device}} RX",
+                        "legendFormat": "{{device}} {{exported_device}} RX",
                         "range": true
                       }
                     },
@@ -439,7 +455,7 @@
                         "editorMode": "code",
                         "expr": "rate(node_network_transmit_bytes_total{device=~\"$device\", exported_device!~\"lo|docker.*|veth.*|br.*\"}[5m]) * 8",
                         "instant": false,
-                        "legendFormat": "{{exported_device}} TX",
+                        "legendFormat": "{{device}} {{exported_device}} TX",
                         "range": true
                       }
                     },

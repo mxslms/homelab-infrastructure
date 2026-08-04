@@ -5,8 +5,8 @@
     "name": "advztpn",
     "namespace": "default",
     "uid": "01dd13f4-9842-430d-befa-836c7a04a3f6",
-    "resourceVersion": "1785806278933985",
-    "generation": 9,
+    "resourceVersion": "1785810387033006",
+    "generation": 10,
     "creationTimestamp": "2026-08-04T00:34:41Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "3774806429229056"
@@ -16,7 +16,7 @@
       "grafana.app/folder": "",
       "grafana.app/saved-from-ui": "Grafana v13.0.2 (3fcdbc5a)",
       "grafana.app/updatedBy": "user:aforpwcrc07wgf",
-      "grafana.app/updatedTimestamp": "2026-08-04T01:17:58Z"
+      "grafana.app/updatedTimestamp": "2026-08-04T02:26:27Z"
     }
   },
   "spec": {
@@ -346,6 +346,8 @@
               "fieldConfig": {
                 "defaults": {
                   "unit": "celsius",
+                  "min": 0,
+                  "max": 100,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -397,7 +399,7 @@
                       "mode": "none"
                     },
                     "thresholdsStyle": {
-                      "mode": "line"
+                      "mode": "dashed"
                     }
                   }
                 },
