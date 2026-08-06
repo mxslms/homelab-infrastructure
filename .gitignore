@@ -1,0 +1,16 @@
+# Local secrets and Portainer/CLI overrides (keep *.env.example tracked)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
