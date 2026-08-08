@@ -13,7 +13,6 @@ services:
       - "100.74.115.48:9090:9090"
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--web.enable-lifecycle'
     networks:
       - monitoring-net
 
@@ -21,6 +20,8 @@ services:
     image: grafana/grafana:latest
     container_name: grafana
     restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
     volumes:
       - grafana-storage:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
@@ -98,7 +99,7 @@ services:
     image: grafana/loki:latest
     container_name: loki
     ports:
-      - "3100:3100"
+      - "100.74.115.48:3100:3100"
     command: -config.file=/etc/loki/local-config.yaml
     volumes:
       - loki-storage:/loki              # <--- FIXED: Loki now has permanent data storage

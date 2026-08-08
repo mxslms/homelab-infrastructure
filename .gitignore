@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 !**/.env.example
+*.key
+*.pem
+secrets/
 
 # Python
 __pycache__/

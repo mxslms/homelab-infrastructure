@@ -51,11 +51,13 @@ Jetson infra is **not** in the vision app repo. Everything runs from this repo:
 | fish-detection-app | 5000 | `edge-vision-app` | `targets/jetson-app.yml` |
 | Promtail | — | (pushes to Loki) | — |
 
-Target files live in `monitoring/targets/` and are bind-mounted into Prometheus. After editing, redeploy the monitoring stack or:
+Target files live in `monitoring/targets/` and are bind-mounted into Prometheus. After editing, restart the container to pick up the change:
 
 ```bash
-curl -X POST http://localhost:9090/-/reload
+docker compose restart prometheus
 ```
+
+(`--web.enable-lifecycle` / the `/-/reload` endpoint was removed — it allowed unauthenticated remote reload and shutdown. Restarting the container is the tradeoff for closing that off.)
 
 Details: [jetson-monitoring/README.md](../jetson-monitoring/README.md)
 
