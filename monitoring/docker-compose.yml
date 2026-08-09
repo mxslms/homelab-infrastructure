@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.12.0
     container_name: prometheus
     restart: unless-stopped
     volumes:
@@ -17,7 +17,7 @@ services:
       - monitoring-net
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.0.2
     container_name: grafana
     restart: unless-stopped
     environment:
@@ -32,7 +32,7 @@ services:
       - monitoring-net
 
   node-exporter:
-    image: prom/node-exporter:latest
+    image: prom/node-exporter:v1.11.1
     container_name: node-exporter
     hostname: myproject
     restart: unless-stopped
@@ -86,7 +86,7 @@ services:
               capabilities: [gpu]
 
   uptime-kuma:
-    image: louislam/uptime-kuma:latest
+    image: louislam/uptime-kuma:1.23.17
     container_name: uptime-kuma
     volumes:
       - uptime-kuma-storage:/app/data   # <--- FIXED: Now a bulletproof named volume
@@ -98,7 +98,7 @@ services:
       - web-network
 
   loki:
-    image: grafana/loki:latest
+    image: grafana/loki:3.7.2
     container_name: loki
     ports:
       - "100.74.115.48:3100:3100"
@@ -110,7 +110,7 @@ services:
     restart: unless-stopped
 
   promtail:
-    image: grafana/promtail:latest
+    image: grafana/promtail:3.6.8
     container_name: promtail
     volumes:
       - ./promtail-config.yml:/etc/promtail/config.yml
