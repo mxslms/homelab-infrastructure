@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   prometheus:
-    image: prom/prometheus:v3.12.0
+    image: prom/prometheus:v3.13.2
     container_name: prometheus
     restart: unless-stopped
     volumes:
@@ -17,7 +17,7 @@ services:
       - monitoring-net
 
   grafana:
-    image: grafana/grafana:13.0.2
+    image: grafana/grafana:13.0.6
     container_name: grafana
     restart: unless-stopped
     environment:
@@ -37,7 +37,7 @@ services:
       - monitoring-net
 
   node-exporter:
-    image: prom/node-exporter:v1.11.1
+    image: prom/node-exporter:v1.12.1
     container_name: node-exporter
     hostname: myproject
     restart: unless-stopped
@@ -57,7 +57,7 @@ services:
       - monitoring-net
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
     container_name: cadvisor
     restart: unless-stopped
     privileged: true
@@ -103,7 +103,7 @@ services:
       - web-network
 
   loki:
-    image: grafana/loki:3.7.2
+    image: grafana/loki:3.7.6
     container_name: loki
     ports:
       - "100.74.115.48:3100:3100"
@@ -115,7 +115,7 @@ services:
     restart: unless-stopped
 
   promtail:
-    image: grafana/promtail:3.6.8
+    image: grafana/promtail:3.6.11
     container_name: promtail
     volumes:
       - ./promtail-config.yml:/etc/promtail/config.yml

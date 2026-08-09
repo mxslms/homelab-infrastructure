@@ -33,7 +33,7 @@ services:
       - "0.0.0.0:9100:9100"
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
     container_name: jetson-cadvisor
     restart: unless-stopped
     privileged: true
@@ -49,7 +49,7 @@ services:
       - "0.0.0.0:8080:8080"
 
   promtail:
-    image: grafana/promtail:3.6.8
+    image: grafana/promtail:3.6.11
     container_name: jetson-promtail
     restart: unless-stopped
     volumes:
