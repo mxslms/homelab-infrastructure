@@ -13,10 +13,10 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Run Trivy Secret Scan
-        uses: aquasecurity/trivy-action@v0.35.0 # FIXED: Pinned to the secure, post-breach release
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0 -- FIXED: Pinned to the secure, post-breach release
         with:
           scan-type: 'fs'
           hide-progress: true
@@ -25,7 +25,7 @@ jobs:
           scanners: 'secret'
 
       - name: Run Trivy Config Scan
-        uses: aquasecurity/trivy-action@v0.35.0 # FIXED: Pinned to the secure, post-breach release
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0 -- FIXED: Pinned to the secure, post-breach release
         with:
           scan-type: 'config'
           hide-progress: true
