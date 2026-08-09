@@ -7,6 +7,7 @@
 #
 # Set stack env vars in Portainer (see .env.example): LOKI_URL, DEVICE_NAME.
 # GPU exporter (jtop) is systemd — run gpu-exporter/install.sh once on the Jetson.
+# Patch/update metrics are also systemd — run ../scripts/patch-metrics/install.sh once.
 #
 # Promtail config is written at container start (not a Git bind mount) so
 # Portainer Git stacks do not need relative-path volume support.
@@ -21,11 +22,13 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /:/rootfs:ro
+      - /var/lib/node_exporter/textfile:/var/lib/node_exporter/textfile:ro
     command:
       - '--path.procfs=/host/proc'
       - '--path.sysfs=/host/sys'
       - '--path.rootfs=/rootfs'
       - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+      - '--collector.textfile.directory=/var/lib/node_exporter/textfile'
     ports:
       - "0.0.0.0:9100:9100"
 

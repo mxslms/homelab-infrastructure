@@ -61,6 +61,18 @@ docker compose restart prometheus
 
 Details: [jetson-monitoring/README.md](../jetson-monitoring/README.md)
 
+### Patch/update metrics
+
+`node-exporter`'s textfile collector picks up `apt`/`unattended-upgrades` status on both hosts. The metrics themselves come from a script + hourly systemd timer, installed once per host (not via Portainer — this is a host-level concern, not a container):
+
+```bash
+./scripts/patch-metrics/install.sh
+```
+
+Run that on `homelab-server` and on `jetson-field` (from a repo checkout on each). It writes `node_pending_updates_total`, `node_pending_security_updates_total`, `node_unattended_upgrades_enabled`, `node_reboot_required`, `node_apt_last_update_timestamp` to `/var/lib/node_exporter/textfile/patch-metrics.prom`, plus `node_jetpack_version_info{version="..."}` on Jetson. `node-exporter` in both compose files already mounts that directory read-only and passes `--collector.textfile.directory` — redeploy the stack after installing so it picks up the new mount.
+
+`node_jetpack_version_info` shows the *current* L4T/JetPack release only — there's no reliable machine-readable feed for "is a newer JetPack out," so that stays a manual check a few times a year.
+
 ### Grafana queries
 
 **AI inference:**

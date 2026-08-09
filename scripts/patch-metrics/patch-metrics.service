@@ -1,0 +1,6 @@
+[Unit]
+Description=Generate patch/update metrics for node-exporter textfile collector
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/patch-metrics.sh
