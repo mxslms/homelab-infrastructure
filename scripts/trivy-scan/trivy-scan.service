@@ -3,4 +3,7 @@ Description=Scan running container images with Trivy, emit textfile-collector me
 
 [Service]
 Type=oneshot
+# Large ML/CUDA images can legitimately take several minutes to scan --
+# systemd's default ~90s start timeout was killing the scan mid-run.
+TimeoutStartSec=0
 ExecStart=/usr/local/bin/trivy-scan.sh

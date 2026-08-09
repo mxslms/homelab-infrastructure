@@ -24,7 +24,9 @@ trap 'rm -f "$TMP_FILE"' EXIT
   while IFS= read -r image; do
     [[ -z "$image" ]] && continue
 
-    json="$(trivy image --quiet --severity HIGH,CRITICAL --format json "$image" 2>/dev/null || true)"
+    # --scanners vuln: secret scanning adds real overhead on large images
+    # (thousands of files under site-packages) and we only track vulns here.
+    json="$(trivy image --quiet --scanners vuln --severity HIGH,CRITICAL --format json "$image" 2>/dev/null || true)"
     if [[ -z "$json" ]]; then
       echo "warning: trivy scan failed for ${image}, skipping" >&2
       continue
