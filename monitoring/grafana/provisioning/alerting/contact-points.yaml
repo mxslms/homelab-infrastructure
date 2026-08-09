@@ -7,5 +7,5 @@ contactPoints:
       - uid: email-alerts-receiver
         type: email
         settings:
-          addresses: trailmike@gmail.com
+          addresses: trailmike99@gmail.com
           singleEmail: true
