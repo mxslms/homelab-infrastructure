@@ -2,6 +2,7 @@
 Description=Weekly scheduled reboot window (jetson-field, before homelab-server's window)
 
 [Timer]
+Unit=scheduled-reboot.service
 OnCalendar=Sun 03:00:00
 
 [Install]
