@@ -26,7 +26,9 @@ trap 'rm -f "$TMP_FILE"' EXIT
 
     # --scanners vuln: secret scanning adds real overhead on large images
     # (thousands of files under site-packages) and we only track vulns here.
-    json="$(trivy image --quiet --scanners vuln --severity HIGH,CRITICAL --format json "$image" 2>/dev/null || true)"
+    # --timeout: Trivy's own internal default is 5m, unrelated to any
+    # systemd/shell timeout -- too short for large CUDA/ML images.
+    json="$(trivy image --quiet --scanners vuln --severity HIGH,CRITICAL --timeout 20m --format json "$image" 2>/dev/null || true)"
     if [[ -z "$json" ]]; then
       echo "warning: trivy scan failed for ${image}, skipping" >&2
       continue
