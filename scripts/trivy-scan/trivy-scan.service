@@ -1,0 +1,6 @@
+[Unit]
+Description=Scan running container images with Trivy, emit textfile-collector metrics
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/trivy-scan.sh

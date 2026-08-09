@@ -73,6 +73,16 @@ Run that on `homelab-server` and on `jetson-field` (from a repo checkout on each
 
 `node_jetpack_version_info` shows the *current* L4T/JetPack release only — there's no reliable machine-readable feed for "is a newer JetPack out," so that stays a manual check a few times a year.
 
+### Container vulnerability scanning (Trivy)
+
+Same pattern as patch metrics — a script + daily systemd timer, installed once per host, writing into the same textfile collector directory:
+
+```bash
+./scripts/trivy-scan/install.sh
+```
+
+Installs Trivy itself (from the official apt repo) if it isn't already present, then scans every image currently in `docker ps` — not a static list, so it stays accurate as the stack changes. Writes `trivy_vulnerabilities_total{image="...",severity="HIGH"|"CRITICAL"}` and `trivy_last_scan_timestamp` to `/var/lib/node_exporter/textfile/trivy-scan.prom`. First run takes a few minutes (image scans + vuln DB download); after that it's whatever `trivy image` normally takes per image.
+
 ### Grafana queries
 
 **AI inference:**
