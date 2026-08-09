@@ -53,9 +53,13 @@ last_update="$(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null
   echo "# TYPE node_reboot_required gauge"
   echo "node_reboot_required ${reboot_required}"
 
-  echo "# HELP node_apt_last_update_timestamp Unix timestamp of the last successful apt update"
+  echo "# HELP node_apt_last_update_timestamp Unix timestamp of the last successful apt update (apt's own cadence, not this script's)"
   echo "# TYPE node_apt_last_update_timestamp gauge"
   echo "node_apt_last_update_timestamp ${last_update}"
+
+  echo "# HELP node_patch_metrics_last_run_timestamp Unix timestamp this script last executed -- use for freshness/heartbeat checks, not node_apt_last_update_timestamp"
+  echo "# TYPE node_patch_metrics_last_run_timestamp gauge"
+  echo "node_patch_metrics_last_run_timestamp $(date +%s)"
 
   if [[ -f /etc/nv_tegra_release ]]; then
     l4t_release="$(sed -n 's/^# \(R[0-9]*\) (release), REVISION: \([0-9.]*\).*/\1.\2/p' /etc/nv_tegra_release)"

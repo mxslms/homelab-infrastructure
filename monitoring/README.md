@@ -69,7 +69,9 @@ Details: [jetson-monitoring/README.md](../jetson-monitoring/README.md)
 ./scripts/patch-metrics/install.sh
 ```
 
-Run that on `homelab-server` and on `jetson-field` (from a repo checkout on each). It writes `node_pending_updates_total`, `node_pending_security_updates_total`, `node_unattended_upgrades_enabled`, `node_reboot_required`, `node_apt_last_update_timestamp` to `/var/lib/node_exporter/textfile/patch-metrics.prom`, plus `node_jetpack_version_info{version="..."}` on Jetson. `node-exporter` in both compose files already mounts that directory read-only and passes `--collector.textfile.directory` — redeploy the stack after installing so it picks up the new mount.
+Run that on `homelab-server` and on `jetson-field` (from a repo checkout on each). It writes `node_pending_updates_total`, `node_pending_security_updates_total`, `node_unattended_upgrades_enabled`, `node_reboot_required`, `node_apt_last_update_timestamp`, `node_patch_metrics_last_run_timestamp` to `/var/lib/node_exporter/textfile/patch-metrics.prom`, plus `node_jetpack_version_info{version="..."}` on Jetson. `node-exporter` in both compose files already mounts that directory read-only and passes `--collector.textfile.directory` — redeploy the stack after installing so it picks up the new mount.
+
+**`node_apt_last_update_timestamp` vs `node_patch_metrics_last_run_timestamp`** — these answer different questions and were originally conflated in one metric. `node_apt_last_update_timestamp` reflects apt's own periodic-update cadence (`/var/lib/apt/periodic/update-success-stamp`), which moves on apt's own schedule, not this script's. `node_patch_metrics_last_run_timestamp` is stamped fresh on every single execution — use it for "is this script actually still running" freshness/heartbeat checks.
 
 `node_jetpack_version_info` shows the *current* L4T/JetPack release only — there's no reliable machine-readable feed for "is a newer JetPack out," so that stays a manual check a few times a year.
 
