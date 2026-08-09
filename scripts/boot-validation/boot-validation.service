@@ -1,0 +1,8 @@
+[Unit]
+Description=Post-boot validation, emit textfile-collector metrics
+After=docker.service tailscaled.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/boot-validation.sh

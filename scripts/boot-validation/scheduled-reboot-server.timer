@@ -1,0 +1,8 @@
+[Unit]
+Description=Weekly scheduled reboot window (homelab-server, after jetson-field's window)
+
+[Timer]
+OnCalendar=Sun 05:00:00
+
+[Install]
+WantedBy=timers.target

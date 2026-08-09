@@ -88,8 +88,20 @@ Installs Trivy itself (from the official apt repo) if it isn't already present, 
 Grafana unified alerting, provisioned as code under `grafana/provisioning/alerting/` — contact point, notification policy, and the starter rule set all deploy with the stack, same as dashboards/datasources.
 
 - **Contact point:** email via Resend's SMTP relay (`smtp.resend.com:465`, sending-access-only API key — not a personal account password). Set `GRAFANA_SMTP_PASSWORD` in the stack's Portainer env vars (see `.env.example`).
-- **Rules** (`rules.yaml`, folder "Homelab Alerts"): Prometheus target down >5m, security updates pending >0 for >7d, reboot required >7d, Jetson `tj` temperature >80°C, disk usage >85%.
+- **Rules** (`rules.yaml`, folder "Homelab Alerts"): Prometheus target down >5m, security updates pending >0 for >7d, reboot required >7d, Jetson `tj` temperature >80°C, disk usage >85%, post-boot validation failed.
 - **Not covered here on purpose:** Cloudflare tunnel / website reachability stays owned by uptime-kuma, which already polls it — make sure uptime-kuma has its own notification channel configured too (separate from Grafana's).
+
+### Scheduled reboot + post-boot validation
+
+Weekly reboot, one host at a time, plus a script that checks core services actually came back healthy afterward. Host-level systemd concern like patch-metrics/trivy-scan, installed once per host from a repo checkout:
+
+```bash
+./scripts/boot-validation/install.sh
+```
+
+- **Reboot window:** `jetson-field` Sunday 03:00 UTC, `homelab-server` Sunday 05:00 UTC — staggered so they're never down together, jetson first while the monitoring stack (on homelab-server) is still up to observe it.
+- **Validation** (~3 minutes after any boot, not just the scheduled one): all containers running, Tailscale connected, nftables `ts_filter` loaded with `policy drop` (Jetson), `nvidia-smi` healthy (server), no Prometheus targets down for this device, `https://trailmike.com` reachable through the tunnel (server). Writes `node_boot_validation_ok` (1/0) and `node_boot_validation_timestamp` to `boot-validation.prom`.
+- Runs after *any* reboot, not just the scheduled one — including a manual one, or a crash recovery.
 
 ### Grafana queries
 

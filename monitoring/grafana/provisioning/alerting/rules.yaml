@@ -155,3 +155,33 @@ groups:
           severity: warning
         annotations:
           summary: "{{ $labels.device }} disk usage above 85%"
+
+      - uid: boot-validation-failed
+        title: Post-boot validation failed
+        condition: C
+        for: 0m
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: node_boot_validation_ok
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.device }} failed post-boot validation -- check journalctl -u boot-validation.service"
