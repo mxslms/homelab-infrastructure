@@ -17,7 +17,7 @@ services:
       - monitoring-net
 
   grafana:
-    image: grafana/grafana:13.0.6
+    image: grafana/grafana:13.1.3
     container_name: grafana
     restart: unless-stopped
     environment:
@@ -90,18 +90,6 @@ services:
               count: 1
               capabilities: [gpu]
 
-  uptime-kuma:
-    image: louislam/uptime-kuma:1.23.17
-    container_name: uptime-kuma
-    volumes:
-      - uptime-kuma-storage:/app/data   # <--- FIXED: Now a bulletproof named volume
-    restart: always
-    ports:
-      - "100.74.115.48:3001:3001"
-    networks:
-      - monitoring-net
-      - web-network
-
   loki:
     image: grafana/loki:3.7.6
     container_name: loki
@@ -139,5 +127,6 @@ volumes:
   grafana-storage:
     external: true
     name: monitoring_grafana-storage
-  uptime-kuma-storage:                  # <--- ADDED: Tells Docker to manage Kuma's state
+  uptime-kuma-storage:                  # kept intentionally -- uptime-kuma removed (12 CRITICAL/202 HIGH,
+                                         # not needed right now), volume preserved in case it comes back
   loki-storage:                         # <--- ADDED: Tells Docker to manage Loki's state

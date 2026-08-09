@@ -91,7 +91,7 @@ Grafana unified alerting, provisioned as code under `grafana/provisioning/alerti
 
 - **Contact point:** email via Resend's SMTP relay (`smtp.resend.com:465`, sending-access-only API key — not a personal account password). Set `GRAFANA_SMTP_PASSWORD` in the stack's Portainer env vars (see `.env.example`).
 - **Rules** (`rules.yaml`, folder "Homelab Alerts"): Prometheus target down >5m, security updates pending >0 for >7d, reboot required >7d, Jetson `tj` temperature >80°C, disk usage >85%, post-boot validation failed.
-- **Not covered here on purpose:** Cloudflare tunnel / website reachability stays owned by uptime-kuma, which already polls it — make sure uptime-kuma has its own notification channel configured too (separate from Grafana's).
+- **Not covered:** Cloudflare tunnel / website reachability. uptime-kuma used to own this but was removed (12 CRITICAL/202 HIGH vulnerabilities, not needed at the time) — nothing currently watches `trailmike.com` uptime. Worth revisiting if that coverage is wanted back.
 
 ### Scheduled reboot + post-boot validation
 
