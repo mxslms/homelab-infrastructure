@@ -83,6 +83,14 @@ Same pattern as patch metrics — a script + daily systemd timer, installed once
 
 Installs Trivy itself (from the official apt repo) if it isn't already present, then scans every image currently in `docker ps` — not a static list, so it stays accurate as the stack changes. Writes `trivy_vulnerabilities_total{image="...",severity="HIGH"|"CRITICAL"}` and `trivy_last_scan_timestamp` to `/var/lib/node_exporter/textfile/trivy-scan.prom`. First run takes a few minutes (image scans + vuln DB download); after that it's whatever `trivy image` normally takes per image.
 
+### Alerting
+
+Grafana unified alerting, provisioned as code under `grafana/provisioning/alerting/` — contact point, notification policy, and the starter rule set all deploy with the stack, same as dashboards/datasources.
+
+- **Contact point:** email via Resend's SMTP relay (`smtp.resend.com:465`, sending-access-only API key — not a personal account password). Set `GRAFANA_SMTP_PASSWORD` in the stack's Portainer env vars (see `.env.example`).
+- **Rules** (`rules.yaml`, folder "Homelab Alerts"): Prometheus target down >5m, security updates pending >0 for >7d, reboot required >7d, Jetson `tj` temperature >80°C, disk usage >85%.
+- **Not covered here on purpose:** Cloudflare tunnel / website reachability stays owned by uptime-kuma, which already polls it — make sure uptime-kuma has its own notification channel configured too (separate from Grafana's).
+
 ### Grafana queries
 
 **AI inference:**
