@@ -55,6 +55,21 @@ g_nvpmodel = Info('jetson_nvpmodel', 'Active NV power model/profile')
 g_board_info = Info('jetson_board', 'Jetson board information')
 
 
+def _num(value, default=0):
+    """Coerce a jtop reading to a number before it reaches arithmetic.
+
+    jtop reports keys that are *present but null* for idle/offline hardware
+    -- notably an engine's 'cur' frequency (NVENC/NVDEC/NVJPG when idle).
+    dict.get(key, default) does not help there, because the default only
+    applies when the key is absent, so `None * 1e3` raised TypeError once
+    per scrape and spammed the journal ~9x/minute (561 errors/hour, journal
+    grown to 394MB) while silently dropping every metric after the raise.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return default
+    return value
+
+
 def collect(jetson):
     # GPU
     gpu = jetson.gpu
@@ -64,27 +79,27 @@ def collect(jetson):
                 g_gpu_usage.set(data['status'].get('load', 0))
             if 'freq' in data:
                 # jtop freq in kHz -> Hz
-                g_gpu_freq.set(data['freq'].get('cur', 0) * 1e3)
+                g_gpu_freq.set(_num(data['freq'].get('cur')) * 1e3)
 
     # Unified memory (jtop reports in kB -> bytes)
     mem = jetson.memory
     if mem:
         if 'RAM' in mem:
             ram = mem['RAM']
-            used = ram.get('used', 0) * 1024
-            tot  = ram.get('tot',  0) * 1024
+            used = _num(ram.get('used')) * 1024
+            tot  = _num(ram.get('tot')) * 1024
             g_gpu_mem_used.set(used)
             g_gpu_mem_tot.set(tot)
             g_gpu_mem_free.set(tot - used)
         if 'SWAP' in mem:
             swap = mem['SWAP']
-            g_swap_used.set(swap.get('used', 0) * 1024)
-            g_swap_total.set(swap.get('tot',  0) * 1024)
+            g_swap_used.set(_num(swap.get('used')) * 1024)
+            g_swap_total.set(_num(swap.get('tot')) * 1024)
         if 'EMC' in mem:
             emc = mem['EMC']
-            if emc.get('online') and emc.get('cur', 0) > 0:
+            if emc.get('online') and _num(emc.get('cur')) > 0:
                 # jtop EMC freq in kHz -> Hz
-                g_emc_freq.set(emc['cur'] * 1e3)
+                g_emc_freq.set(_num(emc.get('cur')) * 1e3)
 
     # CPU
     cpu = jetson.cpu
@@ -97,7 +112,7 @@ def collect(jetson):
                 freq = core.get('freq', {})
                 if freq:
                     # jtop freq in kHz -> Hz
-                    g_cpu_freq.labels(core=i).set(freq.get('cur', 0) * 1e3)
+                    g_cpu_freq.labels(core=i).set(_num(freq.get('cur')) * 1e3)
 
     # Fan
     fan = jetson.fan
@@ -119,17 +134,17 @@ def collect(jetson):
         for zone, val in temps.items():
             if isinstance(val, (int, float)) and val > -200:
                 g_temp.labels(zone=zone).set(val)
-            elif isinstance(val, dict) and 'temp' in val and val['temp'] > -200:
-                g_temp.labels(zone=zone).set(val['temp'])
+            elif isinstance(val, dict) and _num(val.get('temp'), -256) > -200:
+                g_temp.labels(zone=zone).set(_num(val.get('temp'), -256))
 
     # Power (jtop reports in mW -> watts)
     power = jetson.power
     if power:
         if 'tot' in power:
-            g_power_total.set(power['tot'].get('power', 0) / 1000)
+            g_power_total.set(_num(power['tot'].get('power')) / 1000)
         for rail_name, rail_data in power.get('rail', {}).items():
             if rail_data.get('online'):
-                g_power_rail.labels(rail=rail_name).set(rail_data.get('power', 0) / 1000)
+                g_power_rail.labels(rail=rail_name).set(_num(rail_data.get('power')) / 1000)
 
     # Hardware engines (jtop freq in kHz -> Hz)
     engines = jetson.engine
@@ -140,14 +155,14 @@ def collect(jetson):
                     1 if unit_data.get('online') else 0)
                 if 'cur' in unit_data:
                     g_engine_freq.labels(engine=eng_name, unit=unit_name).set(
-                        unit_data['cur'] * 1e3)
+                        _num(unit_data.get('cur')) * 1e3)
 
     # Disk (jtop reports in GB -> bytes)
     disk = jetson.disk
     if disk:
-        g_disk_total.set(disk.get('total', 0) * 1e9)
-        g_disk_used.set(disk.get('used', 0) * 1e9)
-        g_disk_available.set(disk.get('available', 0) * 1e9)
+        g_disk_total.set(_num(disk.get('total')) * 1e9)
+        g_disk_used.set(_num(disk.get('used')) * 1e9)
+        g_disk_available.set(_num(disk.get('available')) * 1e9)
 
     # jetson_clocks
     try:
