@@ -9,7 +9,7 @@ Infra-only monitoring for `jetson-field`. Deploy via **Portainer → jetson-fiel
 | Promtail | — | `grafana/promtail` | Portainer stack (pushes to homelab Loki) |
 | GPU exporter | 9101 | jtop (systemd) | **Manual once** — `gpu-exporter/install.sh` |
 
-All published ports bind `0.0.0.0`; the Jetson nftables firewall restricts inbound to `tailscale0`.
+All published ports bind `0.0.0.0`; `scripts/jetson-firewall/` restricts them to `tailscale0` (run its `install.sh` once on the Jetson). The nftables `ts_filter` table does not cover Docker-published ports, because Docker routes them through FORWARD, not INPUT.
 
 ## Portainer stack setup
 

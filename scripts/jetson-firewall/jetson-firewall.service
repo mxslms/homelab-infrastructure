@@ -1,0 +1,15 @@
+[Unit]
+Description=Restrict Jetson infra ports (9001, 8080, 9100) to the tailnet
+Documentation=https://github.com/mxslms/homelab-infrastructure/tree/main/scripts/jetson-firewall
+After=docker.service network-online.target
+Wants=network-online.target
+# Re-run whenever Docker restarts, so the jump rule is always present.
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/jetson-firewall.sh
+
+[Install]
+WantedBy=multi-user.target docker.service

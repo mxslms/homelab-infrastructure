@@ -3,7 +3,8 @@
 #
 # Prometheus on the homelab server scrapes exporters over the tailnet.
 # Ports bind 0.0.0.0 (boot-order robust); inbound is restricted to tailscale0
-# by the Jetson nftables firewall.
+# by scripts/jetson-firewall (DOCKER-USER chain) -- install it on the Jetson.
+# The nftables ts_filter table alone does NOT cover Docker-published ports.
 #
 # Set stack env vars in Portainer (see .env.example): LOKI_URL, DEVICE_NAME.
 # GPU exporter (jtop) is systemd — run gpu-exporter/install.sh once on the Jetson.

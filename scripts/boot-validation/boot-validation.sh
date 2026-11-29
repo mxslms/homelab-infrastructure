@@ -51,6 +51,14 @@ if [[ "$IS_JETSON" -eq 1 ]]; then
   fi
 fi
 
+# 3b. Docker-published infra ports restricted to the tailnet (Jetson only).
+#     nftables ts_filter does not see Docker-forwarded traffic; this does.
+if [[ "$IS_JETSON" -eq 1 ]]; then
+  if ! iptables -nL DOCKER-USER 2>/dev/null | grep -q 'JETSON-TAILNET-ONLY'; then
+    fail "jetson-firewall DOCKER-USER rule missing (run scripts/jetson-firewall/install.sh)"
+  fi
+fi
+
 # 4. nvidia-smi healthy (server only -- discrete RTX GPU)
 if [[ "$IS_JETSON" -eq 0 ]]; then
   if ! nvidia-smi >/dev/null 2>&1; then
