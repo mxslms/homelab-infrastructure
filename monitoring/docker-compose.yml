@@ -76,7 +76,7 @@ services:
       - monitoring-net
 
   dcgm-exporter:
-    image: nvcr.io/nvidia/k8s/dcgm-exporter:3.3.5-3.4.0-ubuntu22.04
+    image: nvcr.io/nvidia/k8s/dcgm-exporter:4.5.2-4.8.1-ubuntu22.04
     container_name: dcgm-exporter
     restart: unless-stopped
     ports:
