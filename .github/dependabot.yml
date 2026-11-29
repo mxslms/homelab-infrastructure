@@ -1,19 +1,19 @@
 version: 2
 updates:
-  - package-ecosystem: "docker"
-    directory: "/monitoring"
+  # These folders contain compose files, not Dockerfiles. The "docker"
+  # ecosystem only reads Dockerfiles, so it errored on every run and none of
+  # these images were ever bumped. "docker-compose" reads image: lines.
+  - package-ecosystem: "docker-compose"
+    directories:
+      - "/monitoring"
+      - "/jetson-monitoring"
+      - "/jetson-bootstrap"
     schedule:
       interval: "weekly"
-
-  - package-ecosystem: "docker"
-    directory: "/jetson-monitoring"
-    schedule:
-      interval: "weekly"
-
-  - package-ecosystem: "docker"
-    directory: "/jetson-bootstrap"
-    schedule:
-      interval: "weekly"
+    groups:
+      monitoring-images:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

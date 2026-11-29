@@ -2,7 +2,14 @@
 # Portainer Server on the homelab reaches this agent over the tailnet.
 #
 # Port binds 0.0.0.0:9001 (boot-order robust). Inbound access is restricted
-# to tailscale0 by the Jetson nftables firewall.
+# to tailscale0 by scripts/jetson-firewall (DOCKER-USER chain). The nftables
+# ts_filter table does NOT cover this port: Docker-published ports are routed
+# through FORWARD, not INPUT.
+#
+# AGENT_SECRET: optional shared secret. When set, the agent only accepts a
+# Portainer Server started with the same AGENT_SECRET; unset, the agent trusts
+# whichever server connects to it first. See jetson-bootstrap/README.md before
+# setting it -- the server side must match or the environment disconnects.
 #
 # Run once on the Jetson (see jetson-bootstrap/README.md). Not deployed via
 # Portainer — chicken-and-egg. Everything after bootstrap is Git → Portainer.
@@ -12,6 +19,8 @@ services:
     image: portainer/agent:2.44.0
     container_name: portainer_agent
     restart: unless-stopped
+    environment:
+      AGENT_SECRET: ${AGENT_SECRET:-}
     ports:
       - "9001:9001"
     volumes:

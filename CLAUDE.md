@@ -44,7 +44,8 @@ Monitoring and host tooling for `homelab-server` and `jetson-field`.
 
 - `monitoring/` and `jetson-monitoring/` are Portainer git-stacks.
 - `scripts/*/` are host-level installers (patch-metrics, trivy-scan,
-  boot-validation, journald-persistent), each with its own `install.sh`.
+  boot-validation, journald-persistent, jetson-firewall), each with its own
+  `install.sh`.
   These are copied to hosts and do **not** auto-update.
 - Install `scripts/journald-persistent/` early on any new host: without
   persistent logs, the reboot used to recover from a failure destroys the
