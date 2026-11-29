@@ -27,6 +27,7 @@ services:
       - GF_SMTP_PASSWORD=${GRAFANA_SMTP_PASSWORD}
       - GF_SMTP_FROM_ADDRESS=alerts@trailmike.com
       - GF_SMTP_FROM_NAME=Homelab Alerts
+      - GRAFANA_ALERT_EMAIL=${GRAFANA_ALERT_EMAIL:?Set GRAFANA_ALERT_EMAIL to the alert recipient address}
     volumes:
       - grafana-storage:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro

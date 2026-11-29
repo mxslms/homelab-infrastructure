@@ -7,5 +7,7 @@ contactPoints:
       - uid: email-alerts-receiver
         type: email
         settings:
-          addresses: trailmike99@gmail.com
+          # Set in the Portainer stack env (see monitoring/.env.example);
+          # Grafana expands $VAR in provisioning files. Kept out of this public repo.
+          addresses: $GRAFANA_ALERT_EMAIL
           singleEmail: true
