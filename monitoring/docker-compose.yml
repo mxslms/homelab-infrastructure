@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     container_name: prometheus
     restart: unless-stopped
     volumes:
@@ -17,7 +17,7 @@ services:
       - monitoring-net
 
   grafana:
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.4.0
     container_name: grafana
     restart: unless-stopped
     environment:
@@ -92,7 +92,7 @@ services:
               capabilities: [gpu]
 
   loki:
-    image: grafana/loki:3.7.10
+    image: grafana/loki:3.7.11
     container_name: loki
     ports:
       - "100.74.115.48:3100:3100"
